@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cloudvote-postgres-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudvote-postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloudvote-postgres
+  template:
+    metadata:
+      labels:
+        app: cloudvote-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: cloudvote
+            - name: POSTGRES_USER
+              value: cloudvote
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cloudvote-secret
+                  key: postgres-password
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "pg_isready -U cloudvote -d cloudvote"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: cloudvote-postgres-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloudvote-postgres
+spec:
+  selector:
+    app: cloudvote-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+  type: ClusterIP

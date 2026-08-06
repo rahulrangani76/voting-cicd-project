@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudvote
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cloudvote
+  template:
+    metadata:
+      labels:
+        app: cloudvote
+    spec:
+      containers:
+        - name: cloudvote
+          image: ghcr.io/YOUR_GITHUB_USERNAME/cloudvote:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: cloudvote-secret
+                  key: database-url
+            - name: DB_SSL
+              value: "false"
+            - name: ADMIN_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cloudvote-secret
+                  key: admin-key
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloudvote-service
+spec:
+  selector:
+    app: cloudvote
+  ports:
+    - port: 80
+      targetPort: 3000
+  type: LoadBalancer

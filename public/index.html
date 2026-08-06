@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A modern cloud-native voting application built for CI/CD demonstrations." />
+  <title>CloudVote | CI/CD Demo Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="navbar">
+    <a class="brand" href="#">
+      <span class="brand-mark">CV</span>
+      <span>CloudVote</span>
+    </a>
+    <div class="status-pill"><span class="status-dot"></span> System operational</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">CI/CD Portfolio Project</div>
+      <h1>Vote for the next<br /><span>Engineering Champion</span></h1>
+      <p>A production-style full-stack voting app demonstrating API development, database persistence, testing, containers, automation, and cloud deployment.</p>
+      <div class="hero-stats">
+        <div><strong id="totalVotes">0</strong><span>Total votes</span></div>
+        <div><strong>4</strong><span>Candidates</span></div>
+        <div><strong>100%</strong><span>Automated build</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <span class="section-label">Live ballot</span>
+          <h2>Choose one candidate</h2>
+        </div>
+        <button id="refreshButton" class="ghost-button" type="button">Refresh results</button>
+      </div>
+
+      <div id="candidateGrid" class="candidate-grid" aria-live="polite"></div>
+      <div id="message" class="message" role="status"></div>
+    </section>
+
+    <section class="architecture">
+      <div class="section-label">Project architecture</div>
+      <h2>Built for modern deployment workflows</h2>
+      <div class="architecture-grid">
+        <article><span>01</span><h3>Frontend</h3><p>Responsive HTML, CSS, and JavaScript with a polished dashboard experience.</p></article>
+        <article><span>02</span><h3>Backend API</h3><p>Express REST endpoints with security headers, validation, and health checks.</p></article>
+        <article><span>03</span><h3>Database</h3><p>PostgreSQL persistence with transactional voting and duplicate-vote protection.</p></article>
+        <article><span>04</span><h3>CI/CD</h3><p>Automated tests, Docker build, container registry publishing, and Kubernetes deployment.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>Built as a DevOps portfolio project • CloudVote 2026</footer>
+  <script src="app.js"></script>
+</body>
+</html>
