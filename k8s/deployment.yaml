@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: cloudvote
-          image: ghcr.io/YOUR_GITHUB_USERNAME/cloudvote:latest
+          image: ghcr.io/rahulrangani76/cloudvote:latest
           ports:
             - containerPort: 3000
           env:
