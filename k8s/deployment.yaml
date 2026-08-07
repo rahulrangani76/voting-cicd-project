@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: cloudvote
-          image: ghcr.io/rahulrangani76/cloudvote:v2
+          image: ghcr.io/rahulrangani76/cloudvote:v5
           ports:
             - containerPort: 3000
           env:
