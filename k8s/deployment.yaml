@@ -62,4 +62,5 @@ spec:
   ports:
     - port: 80
       targetPort: 3000
-  type: LoadBalancer
+      nodePort: 30080
+  type: NodePort
