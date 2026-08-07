@@ -57,9 +57,10 @@ kind: Service
 metadata:
   name: cloudvote-service
 spec:
+  type: NodePort
   selector:
     app: cloudvote
   ports:
     - port: 80
       targetPort: 3000
-  type: LoadBalancer
+      nodePort: 30080
