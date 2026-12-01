@@ -63,4 +63,4 @@ spec:
   ports:
     - port: 80
       targetPort: 3000
-      nodeport: 30080
+      nodePort: 30080

@@ -1,0 +1,4 @@
+# ArgoCD ignore file
+# Ignore secret examples and local scratch files
+k8s/secret.example.yaml
+*.example.yaml

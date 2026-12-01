@@ -25,6 +25,7 @@ CloudVote is a polished full-stack voting application built to demonstrate an en
 - CI/CD: GitHub Actions
 - Containers: Docker and Docker Compose
 - Orchestration: Kubernetes
+- GitOps Continuous Delivery: Argo CD
 
 ## Recommended: Run with Docker Compose
 
@@ -94,29 +95,92 @@ Example request:
 }
 ```
 
-## CI/CD Flow
+## GitOps CI/CD Architecture
 
-1. A developer pushes code or opens a pull request.
-2. GitHub Actions installs dependencies with `npm install`.
-3. Automated API tests run against `pg-mem`.
-4. On a push to `main`, a Docker image is built after tests pass.
-5. The image is published to GitHub Container Registry.
-6. Kubernetes can pull and deploy the published image.
-
-## Kubernetes Deployment
-
-First update the image in `k8s/deployment.yaml`:
-
-```yaml
-image: ghcr.io/YOUR_GITHUB_USERNAME/cloudvote:latest
+```
+Developer Push (main)
+        │
+        ▼
+ GitHub Actions CI
+  ├─ 1. Run Automated Unit & API Tests
+  ├─ 2. Build Container Image
+  ├─ 3. Push Image to GHCR (ghcr.io/rahulrangani76/cloudvote:v<run_number>)
+  └─ 4. Update image tag in k8s/deployment.yaml on 'deploy' branch
+        │
+        ▼
+   GitOps Sync (Argo CD)
+  ├─ Monitors 'deploy' branch (path: k8s)
+  ├─ Detects updated image tag / manifest changes
+  └─ Automatically reconciles and deploys to Kubernetes cluster
+        │
+        ▼
+ Kubernetes Cluster (Pods, Services, PVC)
 ```
 
-Edit the passwords in `k8s/secret.example.yaml`, then deploy:
+## Argo CD GitOps Setup
+
+### 1. Automated Setup (Recommended)
+
+Make sure your local Kubernetes cluster is running (Docker Desktop with Kubernetes enabled, Minikube, or Kind).
+
+**On Windows (PowerShell):**
+```powershell
+.\argocd\setup-argocd.ps1
+```
+
+**On Linux / macOS / WSL (Bash):**
+```bash
+chmod +x ./argocd/setup-argocd.sh
+./argocd/setup-argocd.sh
+```
+
+### 2. Manual Step-by-Step Setup
+
+If you prefer to run commands manually:
+
+1. **Create the Argo CD namespace and install Argo CD:**
+   ```bash
+   kubectl create namespace argocd
+   kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml --server-side
+   ```
+
+2. **Wait for Argo CD server to start:**
+   ```bash
+   kubectl wait --for=condition=available deployment -l app.kubernetes.io/name=argocd-server -n argocd --timeout=300s
+   ```
+
+3. **Create the application secret in the default namespace:**
+   ```bash
+   kubectl apply -f k8s/secret.example.yaml
+   ```
+
+4. **Apply the Argo CD Application manifest:**
+   ```bash
+   kubectl apply -f argocd/application.yaml
+   ```
+
+5. **Access the Argo CD Web UI:**
+   ```bash
+   kubectl port-forward svc/argocd-server -n argocd 8080:443
+   ```
+   - URL: `https://localhost:8080` (bypass browser certificate warning)
+   - Username: `admin`
+   - Retrieve password:
+     - PowerShell: `[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}")))`
+     - Bash: `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d`
+
+6. **Access CloudVote Web Application:**
+   ```
+   http://localhost:30080
+   ```
+
+## Direct Kubernetes Deployment (Without Argo CD)
+
+If you prefer to deploy manually using kubectl:
 
 ```bash
 kubectl apply -f k8s/secret.example.yaml
-kubectl apply -f k8s/postgres.yaml
-kubectl apply -f k8s/deployment.yaml
+kubectl apply -k k8s
 kubectl get pods
 kubectl get services
 ```
@@ -129,9 +193,9 @@ For a production environment, use a managed PostgreSQL service instead of runnin
 
 ## Suggested LinkedIn Project Description
 
-**CloudVote: End-to-End PostgreSQL CI/CD Voting Platform**
+**CloudVote: End-to-End PostgreSQL CI/CD & GitOps Voting Platform**
 
-Built a full-stack voting application using Node.js, Express, PostgreSQL, Docker, GitHub Actions, and Kubernetes. Implemented PostgreSQL connection pooling, transaction-safe vote processing, database-level duplicate protection, automated API testing, container health checks, persistent storage, and a CI/CD pipeline that publishes tested images to GitHub Container Registry.
+Built a full-stack voting application using Node.js, Express, PostgreSQL, Docker, GitHub Actions, Kubernetes, and Argo CD. Implemented PostgreSQL connection pooling, transaction-safe vote processing, database-level duplicate protection, automated API testing, container health checks, persistent storage, and an automated GitOps CI/CD pipeline where GitHub Actions tests, packages, and pushes container images, while Argo CD continuously monitors Git and reconciles state into the Kubernetes cluster.
 
 ## Strong Next Improvements
 
@@ -140,4 +204,4 @@ Built a full-stack voting application using Node.js, Express, PostgreSQL, Docker
 - Add Prometheus metrics and Grafana dashboards
 - Add Trivy image scanning and SonarQube analysis
 - Provision cloud infrastructure with Terraform
-- Deploy through Argo CD using GitOps
+- Integrate Sealed Secrets or External Secrets Operator for production secret management
