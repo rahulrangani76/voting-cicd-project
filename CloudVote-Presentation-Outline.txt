@@ -1,0 +1,42 @@
+﻿CloudVote
+	A voting app and GitOps CI/CD demonstration
+	Node.js · Express · PostgreSQL · Kubernetes · Argo CD
+Project overview
+	A browser ballot sends a candidate and browser token to the API
+	Express validates the candidate and records the vote in PostgreSQL
+	Responsive interface shows candidate totals and progress bars
+Vote processing and safeguards
+	A database transaction stores the vote and increments the total atomically
+	A unique voter-token constraint rejects repeat submissions
+	Automated tests cover health, candidates, valid votes, duplicates, and invalid candidates
+	The browser token is not verified identity; this is a DevOps demo, not an election-grade system
+Technology stack
+	Frontend: HTML, CSS, JavaScript
+	API: Node.js and Express
+	Data: PostgreSQL 16 with connection pooling
+	Quality and packaging: Node Test Runner, Supertest, pg-mem, Docker, Compose
+	Delivery: GitHub Actions, GHCR, Kubernetes, Argo CD
+CI pipeline
+	Pull requests and pushes to main install dependencies and run npm test
+	Only a passing push to main builds the Docker image
+	GitHub Actions publishes latest and versioned tags to GHCR
+	The workflow updates the image tag in k8s/deployment.yaml on the deploy branch
+GitOps deployment flow
+	GitHub Actions publishes a tested image and updates the deploy branch
+	Argo CD watches the deploy branch and k8s folder
+	Argo CD compares Git manifests with the Kubernetes cluster and syncs changes
+	Git records the desired release; Argo CD reconciles the running state
+Kubernetes runtime
+	Two application replicas run behind a NodePort Service
+	Readiness and liveness probes check application health
+	Resource limits, Kubernetes Secrets, and persistent storage are configured
+	A PostgreSQL service supports the application in the demo cluster
+Local demo walkthrough
+	Run docker compose up --build and open http://localhost:3001
+	Review the candidate cards, live totals, progress bars, and refresh control
+	Cast one vote, then retry with the same browser token to show duplicate protection
+	Explain the release path from tests to GHCR, deploy branch, Argo CD, and Kubernetes
+Scope and next steps
+	Demo limitation: a browser token does not verify a voter’s identity
+	For production, use managed PostgreSQL and a secret manager
+	Potential improvements: JWT authentication, database migrations, metrics, image scanning, and Terraform
